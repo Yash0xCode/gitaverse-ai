@@ -1,0 +1,41 @@
+# Python Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Python Cache and Compilations
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local Vector Index Files (compiled locally)
+backend/verse_index.faiss
+backend/verse_ids.npy
+
+# Local Environment Variables & Secrets
+.env
+backend/.env
+
+# Dataset Local Backup / Exports (large files)
+datasets/backup/
+*.json.gz
+
+# Local System & IDE Configuration
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+*~
+Thumbs.db
+.DS_Store
+
+# Temporary Test Outputs
+backend/smoke_results.txt

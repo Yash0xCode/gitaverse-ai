@@ -1,0 +1,64 @@
+Query: I feel confused about my future and purpose
+Detected Emotion: {
+  "primary": "confusion",
+  "secondary": [
+    "purpose"
+  ],
+  "confidence": 0.5455,
+  "relevant_chapters": [
+    2,
+    3,
+    18
+  ]
+}
+Expanded Query: I feel confused about my future and purpose clarity direction purpose path meaning uncertain decision what to do right action discrimination discernment meaning role calling mission dharma duty
+Candidates Evaluated: 20
+
+================================================================================
+RANKED VERSES:
+================================================================================
+Rank 1: BG 2.7
+  Final Composite Score: 0.5553
+  Semantic Vector Score: 0.3999
+  Emotion Tag Overlap:   1.0
+  Keyword Match Score:   0.1538
+  Chapter Affinity Score:1.0
+  Primary Translation:   With my very nature, overpowered by the taint of pity, and with my mind, utterly confused as to the right action at this present juncture, I ask you: Tell me definitely what would be good for me; I am your pupil; please teach me, who is taking refuge in You.
+  Commentary Snippet:    2.7 कार्पण्यदोषोपहतस्वभावः with nature overpowered by the taint of pity? पृच्छामि I ask? त्वाम् Thee? धर्मसंमूढचेताः with a mind in confusion about duty? यत् which? श्रेयः good? स्यात् may be? निश्चितम् decisively? ब्रूहि say? तत् that? मे for me? शिष्यः disciple? ते Thy? अहम् I? शाधि teach? माम् me? त्वाम् to Thee? प्रपन्नम् taken refuge.
+--------------------------------------------------------------------------------
+Rank 2: BG 3.35
+  Final Composite Score: 0.3349
+  Semantic Vector Score: 0.3706
+  Emotion Tag Overlap:   0.0
+  Keyword Match Score:   0.125
+  Chapter Affinity Score:1.0
+  Primary Translation:   It is better to do one's own duty, however lacking in merit, than to do that of another, even though efficiently. It is better to die doing one's own duty, for doing the duty of another is fraught with danger.
+  Commentary Snippet:    3.35 श्रेयान् better? स्वधर्मः ones own duty? विगुणः devoid of merit? परधर्मात् than the duty of another? स्वनुष्ठितात् than well discharged? स्वधर्मे in ones own duty? निधनम् death? श्रेयः better? परधर्मः anothers duty? भयावहः fraught with fear.
+--------------------------------------------------------------------------------
+Rank 3: BG 2.50
+  Final Composite Score: 0.3304
+  Semantic Vector Score: 0.3647
+  Emotion Tag Overlap:   0.0
+  Keyword Match Score:   0.1154
+  Chapter Affinity Score:1.0
+  Primary Translation:   When a person attains Pure Reason, they renounce in this world the results of both good and evil. Cling to Right Action. Spirituality is the true art of living.
+  Commentary Snippet:    2.50 बुद्धियुक्तः endowed with wisdom? जहाति casts off? इह in this life? उभे both? सुकृतदुष्कृते good and evil deeds? तस्मात् therefore? योगाय to Yoga? युज्यस्व devote thyself? योगः Yoga? कर्मसु in actions? कौशलम् skill.Commentary Work performed with motive towards fruits only can bind a man.
+--------------------------------------------------------------------------------
+Rank 4: BG 3.24
+  Final Composite Score: 0.3297
+  Semantic Vector Score: 0.369
+  Emotion Tag Overlap:   0.0
+  Keyword Match Score:   0.0833
+  Chapter Affinity Score:1.0
+  Primary Translation:   These worlds would be ruined if I did not perform action. And I shall become the agent of intermingling (of castes), and shall be destroying these beings.
+  Commentary Snippet:    3.24 उत्सीदेयुः would perish? इमे these? लोकाः worlds? न not? कुर्याम् would do? कर्म action? चेत् if? अहम् I? सङ्करस्य of confusion of castes? च and? कर्ता author? स्याम् would be? उपहन्याम् would destroy? इमाःthese? प्रजाः beings.Commentary If I did not engage in action? people would also be inactive.
+--------------------------------------------------------------------------------
+Rank 5: BG 3.20
+  Final Composite Score: 0.3289
+  Semantic Vector Score: 0.3682
+  Emotion Tag Overlap:   0.0
+  Keyword Match Score:   0.08
+  Chapter Affinity Score:1.0
+  Primary Translation:   For Janaka and others strove to attain liberation through action itself. You should perform your duties, keeping in view the prevention of mankind from going astray.
+  Commentary Snippet:    3.20 कर्मणा by action? एव only? हि verily? संसिद्धिम् perfection? आस्थिताः attained? जनकादयः Janaka and others? लोकसंग्रहम् protection of the masses? एवापि only? संपश्यन् having in view? कर्तुम् to perform? अर्हसि thou shouldst.Commentary Samsiddhi is Moksha (perfection or liberation).
+--------------------------------------------------------------------------------

@@ -1,19 +1,25 @@
+"""
+Orchestrator for the emotionally intelligent semantic retrieval pipeline.
+"""
+
 import logging
 import time
 import unicodedata
 from dataclasses import dataclass
+from typing import List
 
 import numpy as np
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
-from ai.emotion_detector import EmotionResult, detect_emotion
-from ai.query_expander import ExpansionResult, expand_query
 from ai.embeddings import generate_embedding
+from ai.emotion_detector import EmotionResult, detect_emotion
 from ai.faiss_search import search_by_vector
+from ai.query_expander import ExpansionResult, expand_query
 from ai.reranker import RankedVerse, rerank_results
-from config import RETRIEVAL_DEFAULT_TOP_K, FAISS_TOP_K_OVERSAMPLE
+from config import FAISS_TOP_K_OVERSAMPLE, RETRIEVAL_DEFAULT_TOP_K
 
 logger = logging.getLogger(__name__)
+
 
 @dataclass
 class PipelineTimings:
@@ -29,6 +35,7 @@ class PipelineTimings:
     def to_dict(self) -> dict:
         return {k: round(v, 2) for k, v in self.__dict__.items()}
 
+
 @dataclass
 class RetrievalResult:
     query: str
@@ -36,15 +43,18 @@ class RetrievalResult:
     emotion: EmotionResult
     expansion: ExpansionResult
     faiss_candidates_count: int
-    results: list[RankedVerse]
+    results: List[RankedVerse]
     timings: PipelineTimings
+
 
 class RetrievalService:
     """
     Orchestrates the 7-step emotionally intelligent semantic retrieval pipeline:
-    Preprocessing -> Emotion Classification -> Query Expansion -> Vector Generation ->
-    FAISS Retrieval -> DB Enrichment -> Hybrid Metadata Reranking.
+    1. Preprocessing -> 2. Emotion Classification -> 3. Query Expansion -> 
+    4. Vector Generation -> 5. FAISS Oversampled Retrieval -> 
+    6. DB Enrichment -> 7. Hybrid Metadata Reranking.
     """
+
     async def retrieve(
         self,
         query: str,
@@ -54,29 +64,29 @@ class RetrievalService:
         pipeline_start = time.perf_counter()
         timings = PipelineTimings()
 
-        # Step 1: Preprocessing
+        # 1. Preprocessing
         t = time.perf_counter()
         processed_query = self._preprocess(query)
         timings.preprocess_ms = (time.perf_counter() - t) * 1000
 
-        # Step 2: Emotion Classification
+        # 2. Emotion Classification
         t = time.perf_counter()
         emotion_result = detect_emotion(processed_query)
         timings.emotion_ms = (time.perf_counter() - t) * 1000
 
-        # Step 3: Query Expansion
+        # 3. Query Expansion
         t = time.perf_counter()
         expansion_result = expand_query(processed_query, emotion_result)
         timings.expand_ms = (time.perf_counter() - t) * 1000
         expanded_query = expansion_result.expanded_query
 
-        # Step 4: Vector Embedding Generation
+        # 4. Vector Embedding Generation
         t = time.perf_counter()
         query_vector_list = generate_embedding(expanded_query)
         query_vector = np.array([query_vector_list], dtype="float32")
         timings.embed_ms = (time.perf_counter() - t) * 1000
 
-        # Step 5: FAISS Semantic Retrieval (Oversampled Candidate Fetching)
+        # 5. FAISS Semantic Retrieval (Oversampled Candidate Fetching)
         t = time.perf_counter()
         faiss_candidates = search_by_vector(query_vector, k=FAISS_TOP_K_OVERSAMPLE)
         timings.faiss_ms = (time.perf_counter() - t) * 1000
@@ -92,17 +102,17 @@ class RetrievalService:
                 timings=timings,
             )
 
-        # Step 6: Batch Database Context Enrichment
+        # 6. Batch Database Context Enrichment
         t = time.perf_counter()
         candidate_ids = [c["verse_id"] for c in faiss_candidates]
         cursor = db["verses"].find({"_id": {"$in": candidate_ids}}, {"embedding": 0})
-        
+
         verse_docs = []
         async for doc in cursor:
             verse_docs.append(doc)
         timings.mongo_ms = (time.perf_counter() - t) * 1000
 
-        # Step 7: Hybrid Reranking (Scores fusion)
+        # 7. Hybrid Reranking (Score Fusion)
         t = time.perf_counter()
         ranked_results = rerank_results(
             faiss_candidates=faiss_candidates,
@@ -129,7 +139,7 @@ class RetrievalService:
     @staticmethod
     def _preprocess(query: str) -> str:
         """
-        Cleans and normalizes unicode representations and whitespace characters.
+        Clean and normalize unicode representations and whitespace characters.
         """
         if not query:
             return ""
@@ -138,5 +148,5 @@ class RetrievalService:
         collapsed_spaces = " ".join(sanitized.split())
         return collapsed_spaces.strip()
 
-# Shared stateless singleton instance
+
 retrieval_service = RetrievalService()

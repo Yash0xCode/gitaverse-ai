@@ -1,3 +1,7 @@
+"""
+Utility module for expanding contemporary queries with classical scriptural terminology.
+"""
+
 import logging
 from dataclasses import dataclass
 from typing import Dict
@@ -6,7 +10,7 @@ from ai.emotion_detector import EmotionResult
 
 logger = logging.getLogger(__name__)
 
-# Core Gita conceptual and English translation terms mapped to user emotions
+# Specialized lexicon mapping emotional states to scriptural concepts and keywords
 EXPANSION_LEXICON: Dict[str, Dict[str, str]] = {
     "confusion": {
         "english": "clarity direction purpose path meaning uncertain decision what to do right action discrimination discernment",
@@ -46,7 +50,7 @@ EXPANSION_LEXICON: Dict[str, Dict[str, str]] = {
     },
     "ego": {
         "english": "pride selfishness humility surrender identity doer false self instrument of divine higher power not the doer",
-        "gita": "ahamkara ego ahankara false identity surrender ego instrument tool of divine I am not the doer",
+        "gita": "hamkara ego ahankara false identity surrender ego instrument tool of divine I am not the doer",
     },
     "faith": {
         "english": "belief trust devotion prayer spiritual connection divine surrender let go higher power bhakti love",
@@ -70,6 +74,7 @@ EXPANSION_LEXICON: Dict[str, Dict[str, str]] = {
     },
 }
 
+
 @dataclass
 class ExpansionResult:
     original_query: str
@@ -78,11 +83,12 @@ class ExpansionResult:
     injected_gita: str
     expansion_applied: bool
 
+
 class QueryExpander:
     """
-    Expands the user query to bridge the gap between contemporary English emotional
-    expressions and classical scriptural terminology.
+    Expands user queries to bridge contemporary expressions with scriptural semantics.
     """
+
     def expand(self, query: str, emotion_result: EmotionResult) -> ExpansionResult:
         primary_emotion = emotion_result.primary_emotion
         confidence = emotion_result.confidence
@@ -127,8 +133,9 @@ class QueryExpander:
             expansion_applied=True,
         )
 
-# Stateless shared singleton instance
+
 expander = QueryExpander()
+
 
 def expand_query(query: str, emotion_result: EmotionResult) -> ExpansionResult:
     """

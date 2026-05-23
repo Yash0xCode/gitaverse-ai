@@ -1,17 +1,17 @@
+"""
+Metadata reranker for ranking preliminary FAISS search matches using composite domain heuristics.
+"""
+
 import logging
 import re
 from dataclasses import dataclass
-from typing import List, Dict, Set, Any
+from typing import Any, Dict, List, Set
 
-from config import (
-    WEIGHT_SEMANTIC,
-    WEIGHT_EMOTION,
-    WEIGHT_KEYWORD,
-    WEIGHT_CHAPTER,
-)
-from ai.emotion_detector import EmotionResult, CHAPTER_EMOTION_AFFINITY
+from ai.emotion_detector import CHAPTER_EMOTION_AFFINITY, EmotionResult
+from config import WEIGHT_CHAPTER, WEIGHT_EMOTION, WEIGHT_KEYWORD, WEIGHT_SEMANTIC
 
 logger = logging.getLogger(__name__)
+
 
 @dataclass
 class RankedVerse:
@@ -36,11 +36,13 @@ class RankedVerse:
     final_score: float
     faiss_rank: int
 
+
 class MetadataReranker:
     """
-    Reranks preliminary FAISS search matches using a composite scoring mechanism
-    incorporating semantic, lexical, and structural domain knowledge.
+    Reranks FAISS matches using a composite scoring mechanism.
+    Incorporates semantic, lexical, and structural domain knowledge of the Bhagavad Gita.
     """
+
     def rerank(
         self,
         faiss_candidates: List[Dict[str, Any]],
@@ -63,7 +65,6 @@ class MetadataReranker:
             if not doc:
                 continue
 
-            # Core score component calculation
             cosine_score = candidate["score"]
             emotion_score = self._compute_emotion_overlap(doc.get("emotion_tags", []), emotion_result)
             keyword_score = self._compute_keyword_overlap(
@@ -72,7 +73,7 @@ class MetadataReranker:
             )
             chapter_score = self._compute_chapter_affinity(doc.get("chapter", 0), emotion_result)
 
-            # Composite weight scoring
+            # Combined composite weight formula
             final_score = (
                 WEIGHT_SEMANTIC * cosine_score
                 + WEIGHT_EMOTION * emotion_score
@@ -165,7 +166,7 @@ class MetadataReranker:
         ]
         candidates = english_matches if english_matches else translations
         candidates_sorted = sorted(candidates, key=lambda t: len(t.get("description", "")), reverse=True)
-        
+
         return candidates_sorted[0].get("description", "") if candidates_sorted else ""
 
     @staticmethod
@@ -196,8 +197,9 @@ class MetadataReranker:
     def _tokenize(text: str) -> List[str]:
         return re.findall(r"[a-z]+", text.lower())
 
-# Stateless shared singleton instance
+
 reranker = MetadataReranker()
+
 
 def rerank_results(
     faiss_candidates: List[Dict[str, Any]],

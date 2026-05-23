@@ -1,3 +1,7 @@
+"""
+Utility script to compile or rebuild the FAISS vector index from embeddings saved in MongoDB.
+"""
+
 import argparse
 import logging
 import os
@@ -8,8 +12,9 @@ import faiss
 import numpy as np
 from pymongo import MongoClient
 
+# Ensure path includes backend root to locate configuration correctly
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-from config import MONGODB_URI, DATABASE_NAME, FAISS_INDEX_PATH, FAISS_IDS_PATH
+from config import DATABASE_NAME, FAISS_IDS_PATH, FAISS_INDEX_PATH, MONGODB_URI
 
 logging.basicConfig(
     level=logging.INFO,
@@ -17,10 +22,10 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+
 def rebuild_index(index_type: str = "flat") -> None:
     """
-    Rebuilds the FAISS vector index from the embedding vectors stored in MongoDB.
-    Supports flat, ivf, and hnsw indexing types.
+    Rebuild the FAISS vector index from MongoDB-persisted embeddings.
     """
     logger.info("Initializing FAISS Vector Index Compilation Service...")
     logger.info(f"Database Target: {MONGODB_URI}")
@@ -29,7 +34,6 @@ def rebuild_index(index_type: str = "flat") -> None:
     db = client[DATABASE_NAME]
     collection = db["verses"]
 
-    # Retrieve all verses that contain a populated embedding vector
     cursor = collection.find({"embedding": {"$exists": True, "$ne": []}}, {"embedding": 1, "_id": 1})
     documents = list(cursor)
     total_docs = len(documents)
@@ -81,7 +85,6 @@ def rebuild_index(index_type: str = "flat") -> None:
     elapsed_time = time.perf_counter() - t0
     logger.info(f"Successfully compiled index in {elapsed_time * 1000:.2f}ms")
 
-    # Persist assets directly to disk
     logger.info(f"Writing index binary block to: {FAISS_INDEX_PATH}")
     faiss.write_index(index, FAISS_INDEX_PATH)
 
@@ -89,6 +92,7 @@ def rebuild_index(index_type: str = "flat") -> None:
     np.save(FAISS_IDS_PATH, np.array(verse_ids, dtype=object))
 
     logger.info("FAISS vector compilation service successfully completed!")
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="FAISS Index Building Utility")

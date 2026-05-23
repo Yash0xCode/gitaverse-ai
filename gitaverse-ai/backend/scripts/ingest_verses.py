@@ -1,13 +1,18 @@
+"""
+One-time script to read Gita dataset JSON files and ingest enriched verses into MongoDB.
+"""
+
 import json
 import logging
 import os
 import sys
-from typing import List, Dict, Any
+from typing import Any, Dict, List
 
-from pymongo import MongoClient, ASCENDING, TEXT
+from pymongo import ASCENDING, TEXT, MongoClient
 
+# Ensure path includes backend root to locate configuration correctly
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-from config import MONGODB_URI, DATABASE_NAME, DATASETS_DIR
+from config import DATASETS_DIR, DATABASE_NAME, MONGODB_URI
 
 logging.basicConfig(
     level=logging.INFO,
@@ -66,6 +71,7 @@ EMOTION_TAGS_MAP: Dict[str, List[str]] = {
     ],
 }
 
+
 def load_json_file(filename: str) -> List[Dict[str, Any]]:
     path = os.path.join(DATASETS_DIR, filename)
     if not os.path.exists(path):
@@ -73,6 +79,7 @@ def load_json_file(filename: str) -> List[Dict[str, Any]]:
         sys.exit(1)
     with open(path, "r", encoding="utf-8") as file:
         return json.load(file)
+
 
 def compile_search_text(
     translation: str,
@@ -82,8 +89,7 @@ def compile_search_text(
     transliteration: str,
 ) -> str:
     """
-    Assembles a comprehensive English-dominant text block to serve as the
-    vector generation and hybrid text-indexing input source.
+    Assemble a comprehensive English-dominant text block for vector embeddings and search indexes.
     """
     parts = []
     if translation:
@@ -98,19 +104,20 @@ def compile_search_text(
         parts.append(transliteration)
     return " ".join(parts)
 
+
 def extract_tags(text: str, mapping: Dict[str, List[str]]) -> List[str]:
     clean_text = text.lower()
     return [tag for tag, keywords in mapping.items() if any(kw in clean_text for kw in keywords)]
 
+
 def main():
     logger.info("Initializing GitaVerse Ingestion Pipeline...")
-    
-    # Load dataset arrays
+
     verses_data = load_json_file("verse.json")
     translations_data = load_json_file("translation.json")
     commentaries_data = load_json_file("commentary.json")
 
-    # Map translations and commentaries by verse_id for fast lookup
+    # Map translations and commentaries by verse_id for O(1) matching
     trans_map: Dict[int, List[Dict[str, Any]]] = {}
     for item in translations_data:
         trans_map.setdefault(item["verse_id"], []).append(item)
@@ -139,15 +146,14 @@ def main():
         sanskrit = item.get("sanskrit", "")
         transliteration = item.get("transliteration", "")
 
-        # Assemble rich unified search text
         search_text = compile_search_text(
             primary_translation, word_meanings, commentary_excerpt, sanskrit, transliteration
         )
 
         emotion_tags = extract_tags(search_text, EMOTION_TAGS_MAP)
         category_tags = extract_tags(search_text, CATEGORY_GLOSSARY)
-        
-        # Fallback category tag mapping
+
+        # Apply fallback category tagging based on Gita chapter focus
         if not category_tags:
             chapter = item.get("chapter_number", 0)
             if chapter in [1, 2]:
@@ -162,7 +168,10 @@ def main():
                 category_tags.append("jnana-yoga")
 
         # Static keyword extraction based on token scanning
-        tokens = set(word.lower() for word in compile_search_text(primary_translation, "", "", "", "").split() if len(word) > 4)
+        tokens = set(
+            word.lower() for word in compile_search_text(primary_translation, "", "", "", "").split()
+            if len(word) > 4
+        )
         keywords = sorted(list(tokens))[:15]
 
         enriched_verses.append({
@@ -179,16 +188,15 @@ def main():
             "category_tags": category_tags,
             "keywords": keywords,
             "search_text": search_text,
-            "embedding": [],  # Filled by embeddings generator script
+            "embedding": [],  # Populated downstream by embedding generation script
         })
 
-    # Save documents directly to local MongoDB instance
     logger.info(f"Connecting to MongoDB database at: {MONGODB_URI}")
     client = MongoClient(MONGODB_URI)
     db = client[DATABASE_NAME]
     collection = db["verses"]
 
-    logger.info("Dropping existing collection to ensure fresh clean state...")
+    logger.info("Dropping existing collection to ensure a fresh, clean state...")
     collection.drop()
 
     logger.info(f"Inserting {len(enriched_verses)} enriched verses into collection...")
@@ -199,6 +207,7 @@ def main():
     collection.create_index([("search_text", TEXT)])
 
     logger.info("Ingestion pipeline successfully completed!")
+
 
 if __name__ == "__main__":
     main()

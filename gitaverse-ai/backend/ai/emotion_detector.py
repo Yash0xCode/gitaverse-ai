@@ -1,11 +1,16 @@
-import re
+"""
+Lightweight, high-performance rule-based emotion classifier.
+Matches queries against a specialized scriptural and psychological lexicon.
+"""
+
 import logging
+import re
 from dataclasses import dataclass
-from typing import List, Dict
+from typing import Any, Dict, List, Pattern, Tuple
 
 logger = logging.getLogger(__name__)
 
-# Emotion lexicon tailored to Bhagavad Gita emotional contexts
+# Lexicon mapping contemporary emotional situations to themes in the Bhagavad Gita
 EMOTION_LEXICON: Dict[str, List[str]] = {
     "anxiety": [
         "anxious", "anxiety", "worried", "worry", "nervous", "nervousness",
@@ -117,8 +122,8 @@ CHAPTER_EMOTION_AFFINITY: Dict[str, List[int]] = {
     "motivation":    [3, 4, 11],
 }
 
-# Syntactic pattern boosters to adjust confidence scores
-PATTERN_BOOSTERS: List[tuple[re.Pattern, float]] = [
+# Syntactic pattern boosters to adjust confidence scores based on personal pronoun usage
+PATTERN_BOOSTERS: List[Tuple[Pattern, float]] = [
     (re.compile(r"\bi\s+feel\b", re.IGNORECASE), 0.20),
     (re.compile(r"\bi\s+am\s+(so\s+|very\s+|really\s+)?", re.IGNORECASE), 0.15),
     (re.compile(r"\bi\s+(don't|dont|do not)\s+know\b", re.IGNORECASE), 0.18),
@@ -129,6 +134,7 @@ PATTERN_BOOSTERS: List[tuple[re.Pattern, float]] = [
     (re.compile(r"\bi\s+(keep|always|constantly)\b", re.IGNORECASE), 0.10),
 ]
 
+
 @dataclass
 class EmotionResult:
     primary_emotion: str
@@ -137,7 +143,7 @@ class EmotionResult:
     emotion_scores: Dict[str, float]
     relevant_chapters: List[int]
 
-    def to_dict(self) -> Dict[str, any]:
+    def to_dict(self) -> Dict[str, Any]:
         return {
             "primary": self.primary_emotion,
             "secondary": self.secondary_emotions,
@@ -145,20 +151,22 @@ class EmotionResult:
             "relevant_chapters": self.relevant_chapters,
         }
 
+
 class EmotionDetector:
     """
-    Lightweight, high-performance rule-based emotion classifier.
-    Matches queries against a specialized psychological and existential lexicon.
+    High-performance rule-based emotion classifier mapping queries to scriptural concepts.
     """
+
     def __init__(self) -> None:
-        self._compiled_patterns: Dict[str, List[tuple[re.Pattern, float]]] = {}
+        self._compiled_patterns: Dict[str, List[Tuple[Pattern, float]]] = {}
         for emotion, keywords in EMOTION_LEXICON.items():
             patterns = []
             for keyword in keywords:
                 escaped = re.escape(keyword)
+                # Multi-word phrase matches carry stronger intent weight
                 if " " in keyword:
                     pattern = re.compile(escaped, re.IGNORECASE)
-                    weight = 1.5  # Multi-word phrase matches carry stronger intent
+                    weight = 1.5
                 else:
                     pattern = re.compile(rf"\b{escaped}\b", re.IGNORECASE)
                     weight = 1.0
@@ -167,7 +175,7 @@ class EmotionDetector:
 
     def detect(self, query: str) -> EmotionResult:
         """
-        Detects primary and secondary emotions from a preprocessed query.
+        Detect primary and secondary emotions from a preprocessed query.
         """
         if not query or not query.strip():
             return self._default_result()
@@ -221,8 +229,9 @@ class EmotionDetector:
             relevant_chapters=[2, 3, 18],
         )
 
-# Shared stateless singleton instance
+
 detector = EmotionDetector()
+
 
 def detect_emotion(query: str) -> EmotionResult:
     """
